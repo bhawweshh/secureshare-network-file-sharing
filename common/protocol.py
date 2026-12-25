@@ -16,10 +16,12 @@ Binary frames (Frame Type = 2) carry:
 from __future__ import annotations
 
 import json
+import select
 import socket
 import ssl
 import struct
 import threading
+import time
 import uuid
 from dataclasses import dataclass
 from typing import Any
@@ -257,13 +259,45 @@ def send_raw_frame(
     sock: socket.socket,
     frame_bytes: bytes,
     send_lock: threading.Lock | None = None,
+    ssl_io_lock: threading.Lock | None = None,
 ) -> None:
-    """Send a complete wire frame atomically using optional write synchronization."""
+    """Send a complete wire frame atomically using frame and SSL I/O synchronization."""
+    def _write_all() -> None:
+        view = memoryview(frame_bytes)
+        offset = 0
+        total = len(frame_bytes)
+        while offset < total:
+            want_read = False
+            want_write = False
+            try:
+                if ssl_io_lock is not None:
+                    with ssl_io_lock:
+                        sent = sock.send(view[offset:])
+                else:
+                    sent = sock.send(view[offset:])
+                if sent == 0:
+                    raise ConnectionClosedError("Socket send returned 0 bytes")
+                offset += sent
+            except ssl.SSLWantWriteError:
+                want_write = True
+            except ssl.SSLWantReadError:
+                want_read = True
+            except BlockingIOError:
+                want_write = True
+
+            try:
+                if want_read:
+                    select.select([sock], [], [], 0.05)
+                elif want_write:
+                    select.select([], [sock], [], 0.05)
+            except (OSError, ValueError) as exc:
+                raise ConnectionClosedError(f"Socket closed during write wait: {exc}") from exc
+
     if send_lock is not None:
         with send_lock:
-            sock.sendall(frame_bytes)
+            _write_all()
     else:
-        sock.sendall(frame_bytes)
+        _write_all()
 
 
 def send_control_message(
@@ -271,10 +305,11 @@ def send_control_message(
     message: dict[str, Any],
     send_lock: threading.Lock | None = None,
     max_message_size: int = 1048576,
+    ssl_io_lock: threading.Lock | None = None,
 ) -> None:
     """Encode and transmit a JSON control frame safely."""
     frame = encode_control_frame(message, max_message_size=max_message_size)
-    send_raw_frame(sock, frame, send_lock=send_lock)
+    send_raw_frame(sock, frame, send_lock=send_lock, ssl_io_lock=ssl_io_lock)
 
 
 def send_binary_chunk(
@@ -284,6 +319,7 @@ def send_binary_chunk(
     data: bytes,
     send_lock: threading.Lock | None = None,
     max_message_size: int = 1048576,
+    ssl_io_lock: threading.Lock | None = None,
 ) -> None:
     """Encode and transmit a binary data chunk frame safely."""
     frame = encode_binary_chunk_frame(
@@ -292,15 +328,17 @@ def send_binary_chunk(
         data=data,
         max_message_size=max_message_size,
     )
-    send_raw_frame(sock, frame, send_lock=send_lock)
+    send_raw_frame(sock, frame, send_lock=send_lock, ssl_io_lock=ssl_io_lock)
 
 
 def recv_exact(
     sock: socket.socket,
     num_bytes: int,
     allow_idle_timeout: bool = False,
+    ssl_io_lock: threading.Lock | None = None,
+    idle_timeout: float = 1.5,
 ) -> bytes:
-    """Read exactly ``num_bytes`` from a stream socket, handling partial reads.
+    """Read exactly ``num_bytes`` from a stream socket, handling partial reads and SSL locking.
 
     Raises:
         IdleTimeoutError: If ``allow_idle_timeout`` is True and a timeout occurs
@@ -311,15 +349,44 @@ def recv_exact(
         return b""
     chunks: list[bytes] = []
     remaining = num_bytes
+    idle_start = time.monotonic()
+
     while remaining > 0:
+        want_read = False
+        want_write = False
         try:
-            chunk = sock.recv(remaining)
-        except (socket.timeout, TimeoutError, ssl.SSLWantReadError) as exc:
+            if ssl_io_lock is not None:
+                with ssl_io_lock:
+                    chunk = sock.recv(remaining)
+            else:
+                chunk = sock.recv(remaining)
+        except ssl.SSLWantReadError:
+            want_read = True
+            chunk = None  # type: ignore[assignment]
+        except ssl.SSLWantWriteError:
+            want_write = True
+            chunk = None  # type: ignore[assignment]
+        except BlockingIOError:
+            want_read = True
+            chunk = None  # type: ignore[assignment]
+        except (socket.timeout, TimeoutError) as exc:
             if allow_idle_timeout and remaining == num_bytes:
                 raise IdleTimeoutError("Socket idle read timeout") from exc
             raise ConnectionClosedError(f"Socket timed out mid-frame ({exc})") from exc
         except OSError as exc:
             raise ConnectionClosedError(f"Socket read error: {exc}") from exc
+
+        if want_read or want_write:
+            if allow_idle_timeout and remaining == num_bytes and (time.monotonic() - idle_start) >= idle_timeout:
+                raise IdleTimeoutError("Socket idle read timeout")
+            try:
+                if want_read:
+                    select.select([sock], [], [], 0.05)
+                else:
+                    select.select([], [sock], [], 0.05)
+            except (OSError, ValueError) as exc:
+                raise ConnectionClosedError(f"Socket closed during read wait: {exc}") from exc
+            continue
 
         if not chunk:
             raise ConnectionClosedError("Peer closed connection")
@@ -365,6 +432,8 @@ def decode_binary_chunk_payload(payload: bytes) -> BinaryChunk:
 def recv_frame(
     sock: socket.socket,
     max_message_size: int = 1048576,
+    ssl_io_lock: threading.Lock | None = None,
+    idle_timeout: float = 1.5,
 ) -> tuple[int, dict[str, Any] | BinaryChunk]:
     """Receive and decode one complete frame from a socket.
 
@@ -373,7 +442,13 @@ def recv_frame(
         a ``dict`` for ``FRAME_TYPE_CONTROL_JSON`` or a ``BinaryChunk`` for
         ``FRAME_TYPE_BINARY_CHUNK``.
     """
-    header = recv_exact(sock, FRAME_HEADER_SIZE, allow_idle_timeout=True)
+    header = recv_exact(
+        sock,
+        FRAME_HEADER_SIZE,
+        allow_idle_timeout=True,
+        ssl_io_lock=ssl_io_lock,
+        idle_timeout=idle_timeout,
+    )
     magic, version_byte, frame_type, payload_length = struct.unpack(FRAME_HEADER_FORMAT, header)
 
     if magic != PROTOCOL_MAGIC:
@@ -385,7 +460,13 @@ def recv_frame(
     if payload_length > max_message_size:
         raise MessageTooLargeError(payload_length, max_message_size)
 
-    payload = recv_exact(sock, payload_length, allow_idle_timeout=False)
+    payload = recv_exact(
+        sock,
+        payload_length,
+        allow_idle_timeout=False,
+        ssl_io_lock=ssl_io_lock,
+        idle_timeout=idle_timeout,
+    )
     if frame_type == FRAME_TYPE_CONTROL_JSON:
         return FRAME_TYPE_CONTROL_JSON, decode_control_payload(payload)
     return FRAME_TYPE_BINARY_CHUNK, decode_binary_chunk_payload(payload)

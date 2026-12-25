@@ -94,6 +94,7 @@ class ClientConnectionHandler(threading.Thread):
         self.logger = logger or logging.getLogger("secureshare.server")
 
         self._send_lock = threading.Lock()
+        self._ssl_io_lock = threading.Lock()
         self._stop_event = threading.Event()
         self._session: UserSession | None = None
         self._cancelled_downloads: set[str] = set()
@@ -111,6 +112,7 @@ class ClientConnectionHandler(threading.Thread):
             message,
             send_lock=self._send_lock,
             max_message_size=self.config.max_message_size,
+            ssl_io_lock=self._ssl_io_lock,
         )
 
     def stop(self) -> None:
@@ -126,18 +128,30 @@ class ClientConnectionHandler(threading.Thread):
             pass
 
     def run(self) -> None:
+        if self._stop_event.is_set():
+            self._cleanup()
+            return
         self.logger.info("Accepted connection from %s", self.client_addr_str)
-        self.sock.settimeout(min(2.0, float(self.config.socket_timeout)))
+        try:
+            self.sock.setblocking(False)
+        except OSError:
+            self._cleanup()
+            return
         idle_elapsed = 0.0
         self.notification_manager.register_client(self)
 
         try:
             while not self._stop_event.is_set():
                 try:
-                    frame_type, content = recv_frame(self.sock, max_message_size=self.config.max_message_size)
+                    frame_type, content = recv_frame(
+                        self.sock,
+                        max_message_size=self.config.max_message_size,
+                        ssl_io_lock=self._ssl_io_lock,
+                        idle_timeout=min(1.5, float(self.config.socket_timeout)),
+                    )
                     idle_elapsed = 0.0
                 except IdleTimeoutError:
-                    idle_elapsed += min(2.0, float(self.config.socket_timeout))
+                    idle_elapsed += min(1.5, float(self.config.socket_timeout))
                     if idle_elapsed >= self.config.socket_timeout:
                         self.logger.info("Closing idle connection from %s", self.client_addr_str)
                         break
@@ -713,6 +727,7 @@ class ClientConnectionHandler(threading.Thread):
                         data=chunk,
                         send_lock=self._send_lock,
                         max_message_size=self.config.max_message_size,
+                        ssl_io_lock=self._ssl_io_lock,
                     )
                     sent_bytes += len(chunk)
                     chunk_index += 1

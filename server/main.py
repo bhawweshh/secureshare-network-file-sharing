@@ -131,8 +131,14 @@ class SecureShareServer:
                 logger=self.logger,
             )
             with self._handlers_lock:
+                if self._stop_event.is_set():
+                    try:
+                        tls_sock.close()
+                    except OSError:
+                        pass
+                    break
                 self._handlers.add(handler)
-            handler.start()
+                handler.start()
 
     def _reject_busy(self, raw_conn: socket.socket) -> None:
         try:
@@ -178,7 +184,8 @@ class SecureShareServer:
         for handler in handlers:
             handler.stop()
         for handler in handlers:
-            handler.join(timeout=3.0)
+            if handler.ident is not None:
+                handler.join(timeout=3.0)
 
         if self._accept_thread is not None and self._accept_thread.is_alive():
             self._accept_thread.join(timeout=3.0)

@@ -159,6 +159,9 @@ class TransferManager:
             raise FileExistsError(f"Destination file already exists: {dest}")
 
         dest.parent.mkdir(parents=True, exist_ok=True)
+        if cancel_event is not None and cancel_event.is_set():
+            raise TransferCancelledError("Download cancelled by user")
+
         transfer_id = generate_id()
         temp_path = dest.parent / f"{dest.name}.{transfer_id[:8]}.part"
 

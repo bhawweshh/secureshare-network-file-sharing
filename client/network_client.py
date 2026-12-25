@@ -103,6 +103,7 @@ class NetworkClient:
         )
         self._sock: ssl.SSLSocket | None = None
         self._send_lock = threading.Lock()
+        self._ssl_io_lock = threading.Lock()
         self._state_lock = threading.RLock()
         self._stop_event = threading.Event()
         self._recv_thread: threading.Thread | None = None
@@ -139,7 +140,7 @@ class NetworkClient:
         raw_sock = socket.create_connection((host, port), timeout=10.0)
         try:
             tls_sock = ssl_ctx.wrap_socket(raw_sock, server_hostname=host)
-            tls_sock.settimeout(min(1.5, float(self.config.socket_timeout)))
+            tls_sock.setblocking(False)
         except Exception:
             raw_sock.close()
             raise
@@ -179,6 +180,7 @@ class NetworkClient:
                     req,
                     send_lock=self._send_lock,
                     max_message_size=self.config.max_message_size,
+                    ssl_io_lock=self._ssl_io_lock,
                 )
             except OSError:
                 pass
@@ -240,6 +242,7 @@ class NetworkClient:
                 req,
                 send_lock=self._send_lock,
                 max_message_size=self.config.max_message_size,
+                ssl_io_lock=self._ssl_io_lock,
             )
         except Exception as exc:
             with self._state_lock:
@@ -278,6 +281,7 @@ class NetworkClient:
             data=data,
             send_lock=self._send_lock,
             max_message_size=self.config.max_message_size,
+            ssl_io_lock=self._ssl_io_lock,
         )
 
     def register_progress_listener(self, transfer_id: str, callback: Callable[[dict[str, Any]], None]) -> None:
@@ -309,7 +313,12 @@ class NetworkClient:
                 if sock is None:
                     break
                 try:
-                    frame_type, content = recv_frame(sock, max_message_size=self.config.max_message_size)
+                    frame_type, content = recv_frame(
+                        sock,
+                        max_message_size=self.config.max_message_size,
+                        ssl_io_lock=self._ssl_io_lock,
+                        idle_timeout=min(1.5, float(self.config.socket_timeout)),
+                    )
                 except IdleTimeoutError:
                     continue
                 except (ConnectionClosedError, ProtocolError) as exc:
