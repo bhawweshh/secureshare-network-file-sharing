@@ -1,0 +1,11 @@
+{
+  "server_ip": "127.0.0.1",
+  "server_port": 9443,
+  "trusted_cert_path": "certificates/server.crt",
+  "logging_dir": "logs",
+  "log_level": "INFO",
+  "chunk_size": 65536,
+  "max_message_size": 1048576,
+  "socket_timeout": 60.0,
+  "default_download_dir": "downloads"
+}

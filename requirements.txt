@@ -1,0 +1,3 @@
+# SecureShare uses Python 3.11+ standard library modules only:
+# socket, ssl, threading, sqlite3, hashlib, secrets, hmac, json, struct, logging, tkinter, unittest
+# No third-party runtime packages are required.

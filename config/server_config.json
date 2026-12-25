@@ -1,0 +1,18 @@
+{
+  "server_ip": "127.0.0.1",
+  "server_port": 9443,
+  "storage_dir": "storage",
+  "database_path": "data/secureshare.db",
+  "logging_dir": "logs",
+  "log_level": "INFO",
+  "chunk_size": 65536,
+  "max_file_size": 104857600,
+  "max_message_size": 1048576,
+  "max_connections": 20,
+  "socket_timeout": 60.0,
+  "password_hash_iterations": 200000,
+  "max_auth_attempts": 5,
+  "auth_lockout_seconds": 30,
+  "tls_cert_path": "certificates/server.crt",
+  "tls_key_path": "certificates/server.key"
+}

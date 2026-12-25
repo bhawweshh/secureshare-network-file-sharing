@@ -1,0 +1,36 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Runtime generated data, storage, logs, downloads, temp files
+data/
+storage/
+logs/
+downloads/
+*.db
+*.db-shm
+*.db-wal
+*.part
+*.tmp
+
+# TLS private keys and generated certificates
+certificates/*.key
+certificates/*.pem
+certificates/*.crt
+certificates/*.csr
+certificates/*.srl
+certificates/*.cnf
+
+# IDE and OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
