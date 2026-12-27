@@ -61,8 +61,8 @@ class SecureShareGUI:
         self.root = root
         self.config = config
         self.root.title(window_title or "SecureShare - Network File Sharing System")
-        self.root.geometry("1120x760")
-        self.root.minsize(920, 620)
+        self.root.geometry("1040x660")
+        self.root.minsize(880, 560)
 
         self.notification_handler = NotificationHandler()
         self.client = NetworkClient(config, notification_handler=self.notification_handler)
@@ -220,14 +220,14 @@ class SecureShareGUI:
         self.notebook.add(browser_tab, text="Files & Folders")
 
         cols = ("name", "type", "size", "created", "uploader", "protection")
-        self.tree = ttk.Treeview(browser_tab, columns=cols, show="headings", selectmode="browse")
+        self.tree = ttk.Treeview(browser_tab, columns=cols, show="headings", selectmode="browse", height=10)
         headers = {
-            "name": ("Name", 240),
-            "type": ("Type", 90),
-            "size": ("Size", 100),
-            "created": ("Creation Time", 170),
-            "uploader": ("Uploader", 120),
-            "protection": ("Protection", 110),
+            "name": ("Name", 210),
+            "type": ("Type", 75),
+            "size": ("Size", 90),
+            "created": ("Creation Time", 155),
+            "uploader": ("Uploader", 105),
+            "protection": ("Protection", 95),
         }
         for col, (text, width) in headers.items():
             self.tree.heading(col, text=text)
@@ -258,8 +258,8 @@ class SecureShareGUI:
             ("Refresh", self.refresh_listing),
         ]
         for idx, (label, cmd) in enumerate(action_buttons):
-            ttk.Button(actions_frame, text=label, command=cmd, width=22).grid(
-                row=idx, column=0, sticky=tk.EW, pady=2
+            ttk.Button(actions_frame, text=label, command=cmd, width=20).grid(
+                row=idx, column=0, sticky=tk.EW, pady=1
             )
 
         # Tab 2: Search tab
@@ -291,8 +291,9 @@ class SecureShareGUI:
             ("Date To (YYYY-MM-DD):", self.s_date_to, 1, 6),
         ]
         for label, var, r, c in search_inputs:
-            ttk.Label(filter_frame, text=label).grid(row=r, column=c, sticky=tk.W, padx=(4, 4), pady=3)
-            ttk.Entry(filter_frame, textvariable=var, width=16).grid(row=r, column=c + 1, sticky=tk.EW, padx=(0, 8), pady=3)
+            ttk.Label(filter_frame, text=label).grid(row=r, column=c, sticky=tk.W, padx=(4, 3), pady=3)
+            ttk.Entry(filter_frame, textvariable=var, width=13).grid(row=r, column=c + 1, sticky=tk.EW, padx=(0, 6), pady=3)
+            filter_frame.columnconfigure(c + 1, weight=1)
 
         s_btn_row = ttk.Frame(search_tab)
         s_btn_row.grid(row=1, column=0, sticky=tk.EW, pady=(0, 6))
@@ -302,15 +303,15 @@ class SecureShareGUI:
         ttk.Button(s_btn_row, text="View Metadata", command=self._on_metadata_search_selected).pack(side=tk.LEFT)
 
         scols = ("name", "type", "size", "created", "uploader", "folder", "protection")
-        self.search_tree = ttk.Treeview(search_tab, columns=scols, show="headings", selectmode="browse")
+        self.search_tree = ttk.Treeview(search_tab, columns=scols, show="headings", selectmode="browse", height=8)
         sheaders = {
-            "name": ("Filename", 170),
-            "type": ("Type", 70),
-            "size": ("Size", 85),
-            "created": ("Creation Time", 150),
-            "uploader": ("Uploader", 100),
-            "folder": ("Folder Path", 170),
-            "protection": ("Protected", 90),
+            "name": ("Filename", 150),
+            "type": ("Type", 60),
+            "size": ("Size", 80),
+            "created": ("Creation Time", 145),
+            "uploader": ("Uploader", 95),
+            "folder": ("Folder Path", 150),
+            "protection": ("Protected", 80),
         }
         for col, (text, width) in sheaders.items():
             self.search_tree.heading(col, text=text)
@@ -350,7 +351,7 @@ class SecureShareGUI:
         note_frame.columnconfigure(0, weight=1)
         note_frame.rowconfigure(0, weight=1)
 
-        self.note_text = tk.Text(note_frame, height=6, state=tk.DISABLED, wrap=tk.WORD, font=("Consolas", 9))
+        self.note_text = tk.Text(note_frame, height=5, state=tk.DISABLED, wrap=tk.WORD, font=("Consolas", 9))
         self.note_text.grid(row=0, column=0, sticky=tk.NSEW)
         note_scroll = ttk.Scrollbar(note_frame, orient=tk.VERTICAL, command=self.note_text.yview)
         self.note_text.configure(yscrollcommand=note_scroll.set)

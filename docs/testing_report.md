@@ -71,7 +71,7 @@ Executed twice consecutively: **23 tests ran in 5.302s — OK (0 failures, 0 err
 | T44 | Protected metadata disclosure prevention | `test_t27_t28_t44_folder_protection_inheritance_and_metadata_hiding` | Locked folder files hidden from search, metadata, notifications | Search empty, `GET_METADATA` denied, no notification leak | PASS |
 | T45 | Empty file transfer | `test_t45_empty_file_transfer` | 0-byte upload and download succeed | 0 bytes & valid SHA-256 verified | PASS |
 
-## 4. Verification Scope & Manual GUI Checks
+## 4. Verification Scope & GUI Checks
 
-- **Headless / Automated Coverage**: All protocol framing, TLS, SQLite, concurrency, access-control, upload/download, search, and notification behaviours were verified end-to-end via `unittest`.
-- **GUI Verification**: Tkinter `SecureShareGUI` instantiation (`tk.Tk()` creation, widget construction, clean teardown) passed without error. Interactive human click-through of all three simultaneous GUI windows (`scripts/run_demo.py`) remains a **manual visual check** to perform prior to live presentation.
+- **Headless / Automated Coverage**: All protocol framing, TLS, SQLite, concurrency, access-control, upload/download, search, and notification behaviours were executed and verified end-to-end via `unittest`.
+- **Live 3-Client Tkinter GUI Verification**: Executed a live `SecureShareServer` with three concurrent `SecureShareGUI` windows (`demo_user1`, `demo_user2`, `demo_user3`) performing login, recursive folder creation, chunked upload with live progress, multi-criteria search, protected-folder isolation, SHA-256-verified download, and real-time addition/deletion notifications. Visual screenshot inspection identified bottom-panel clipping at `1366x768` screen resolution, which was corrected in [client/gui.py](file:///C:/Users/user/Downloads/24-12-2026/B205%20Reassessment%20Brief/SecureShare/client/gui.py) (`1040x660` default geometry and bounded Treeview heights) and re-verified across all four GUI screenshots. Interactive OS native file-picker dialogs (`askopenfilename`, `asksaveasfilename`) should still be clicked through once manually before live presentation.
