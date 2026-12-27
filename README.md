@@ -52,18 +52,18 @@ SecureShare/
 python -m unittest discover -s tests -v
 ```
 
-All 23 automated test methods (covering test scenarios `T01`–`T45`) pass in isolated temporary environments. See [docs/testing_report.md](file:///C:/Users/user/Downloads/24-12-2026/B205%20Reassessment%20Brief/SecureShare/docs/testing_report.md) and [ASSESSMENT_CHECKLIST.md](file:///C:/Users/user/Downloads/24-12-2026/B205%20Reassessment%20Brief/SecureShare/ASSESSMENT_CHECKLIST.md).
+All 23 automated test methods (covering test scenarios `T01`–`T45`) pass in isolated temporary environments. See [docs/testing_report.md](docs/testing_report.md) and [ASSESSMENT_CHECKLIST.md](ASSESSMENT_CHECKLIST.md).
 
 ## Documentation
 
-- [System Architecture & DB Schema](file:///C:/Users/user/Downloads/24-12-2026/B205%20Reassessment%20Brief/SecureShare/docs/architecture.md)
-- [Protocol Specification](file:///C:/Users/user/Downloads/24-12-2026/B205%20Reassessment%20Brief/SecureShare/docs/protocol_specification.md)
-- [Network Communication Flows](file:///C:/Users/user/Downloads/24-12-2026/B205%20Reassessment%20Brief/SecureShare/docs/communication_flow.md)
-- [Protocol & Architecture Analysis](file:///C:/Users/user/Downloads/24-12-2026/B205%20Reassessment%20Brief/SecureShare/docs/protocol_analysis.md)
-- [Installation Guide](file:///C:/Users/user/Downloads/24-12-2026/B205%20Reassessment%20Brief/SecureShare/docs/installation_guide.md)
-- [User Guide](file:///C:/Users/user/Downloads/24-12-2026/B205%20Reassessment%20Brief/SecureShare/docs/user_guide.md)
-- [Testing Report](file:///C:/Users/user/Downloads/24-12-2026/B205%20Reassessment%20Brief/SecureShare/docs/testing_report.md)
-- [Live Demonstration & Q&A Guide](file:///C:/Users/user/Downloads/24-12-2026/B205%20Reassessment%20Brief/SecureShare/docs/demo_guide.md)
+- [System Architecture & DB Schema](docs/architecture.md)
+- [Protocol Specification](docs/protocol_specification.md)
+- [Network Communication Flows](docs/communication_flow.md)
+- [Protocol & Architecture Analysis](docs/protocol_analysis.md)
+- [Installation Guide](docs/installation_guide.md)
+- [User Guide](docs/user_guide.md)
+- [Testing Report](docs/testing_report.md)
+- [Live Demonstration & Q&A Guide](docs/demo_guide.md)
 
 ## Security Scope & Known Limitations
 
