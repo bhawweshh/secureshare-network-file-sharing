@@ -1,0 +1,12 @@
+[STEP 1] Generated TLS certificate: C:\Users\user\AppData\Local\Temp\secureshare_ss_8laz8569\certs\server.crt
+[STEP 2] SecureShareServer listening on 127.0.0.1:58172 (TLS 1.2+)
+[STEP 3] Provisioned demo_user1, demo_user2, demo_user3
+[STEP 4] Client 1 (demo_user1) connected & authenticated over TLS
+[STEP 5] 3 simultaneous authenticated clients active (count=3)
+[STEP 6a] Captured active upload in progress: 912.00 KB / 1.95 MB (45.6%) | Status: IN_PROGRESS
+[STEP 6b] Upload completed: /Documents/University/Networking/lecture_notes.txt (2048000 bytes, sha256=55250a644b68a92002373c38d80afe598a44ba2575f53857047cf4802254d1cf)
+[STEP 7] Metadata verified for /Documents/University/Networking/lecture_notes.txt
+[STEP 8] Client 2 search returned 1 result(s); locked /PrivateVault hidden
+[STEP 9a] Captured active download in progress: 912.00 KB / 1.95 MB (45.6%) | Status: IN_PROGRESS
+[STEP 9b] Download completed & SHA-256 MATCHED! local=lecture_notes.txt (2048000 bytes, sha256=55250a644b68a92002373c38d80afe598a44ba2575f53857047cf4802254d1cf)
+[STEP 10] Client 3 received live FILE_UPLOADED, FILE_CREATED, and FILE_DELETED notifications

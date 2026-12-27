@@ -52,7 +52,22 @@ SecureShare/
 python -m unittest discover -s tests -v
 ```
 
-All 23 automated test methods (covering test scenarios `T01`–`T45`) pass in isolated temporary environments. See [docs/testing_report.md](docs/testing_report.md) and [ASSESSMENT_CHECKLIST.md](ASSESSMENT_CHECKLIST.md).
+All 23 automated test methods (covering test scenarios `T01`–`T45`) pass in isolated temporary environments. See [docs/testing_report.md](docs/testing_report.md), [ASSESSMENT_CHECKLIST.md](ASSESSMENT_CHECKLIST.md), and the captured logs under [screenshots/](screenshots/).
+
+## Screenshots & Live Verification Evidence
+
+| Screenshot / Log | Description |
+|---|---|
+| [01_login_screen.png](screenshots/01_login_screen.png) | TLS login & connection screen (`demo_user1`) |
+| [02_client1_upload_in_progress.png](screenshots/02_client1_upload_in_progress.png) | Active chunked upload (`912.00 KB / 1.95 MB`, `45.6%`, `IN_PROGRESS`) |
+| [03_client1_upload_completed.png](screenshots/03_client1_upload_completed.png) | Upload completed (`100.0%`, `COMPLETED`) with real-time notifications |
+| [04_file_metadata_dialog.png](screenshots/04_file_metadata_dialog.png) | File metadata dialog (size, type, source/upload timestamps, uploader, SHA-256) |
+| [05_client2_search_results.png](screenshots/05_client2_search_results.png) | Search tab results on Client 2 (locked `/PrivateVault` hidden) |
+| [06_client2_download_in_progress.png](screenshots/06_client2_download_in_progress.png) | Active chunked download on Client 2 (`912.00 KB / 1.95 MB`, `45.6%`, `IN_PROGRESS`) |
+| [07_client2_download_completed.png](screenshots/07_client2_download_completed.png) | Download completed (`100.0%`, `COMPLETED`, SHA-256 verified) |
+| [08_client3_realtime_notifications.png](screenshots/08_client3_realtime_notifications.png) | Client 3 listing (`Public`/`Protected` badges) & live create/delete notifications |
+| [live_verification_log.txt](screenshots/live_verification_log.txt) | Step-by-step live run log and SHA-256 verification |
+| [unittest_output.txt](screenshots/unittest_output.txt) | Full `unittest` suite output (23/23 passing) |
 
 ## Documentation
 

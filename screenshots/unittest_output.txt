@@ -1,0 +1,50 @@
+test_t07_t39_three_simultaneous_clients_and_concurrent_uploads (test_concurrency.TestConcurrency.test_t07_t39_three_simultaneous_clients_and_concurrent_uploads)
+T07 & T39: Three independent authenticated clients upload concurrently without corruption. ... ok
+test_t42_concurrent_duplicate_resource_creation (test_concurrency.TestConcurrency.test_t42_concurrent_duplicate_resource_creation)
+T42: Racing threads creating the same folder/file produce exactly one winner. ... ok
+test_t03_t04_user_registration_and_duplicate_rejection (test_database.TestDatabase.test_t03_t04_user_registration_and_duplicate_rejection)
+T03 & T04: Register unique user and reject duplicate (case-insensitive) username. ... ok
+test_t13_t38_metadata_and_persistence_after_restart (test_database.TestDatabase.test_t13_t38_metadata_and_persistence_after_restart)
+T13 & T38: Store complete file metadata and confirm persistence across DB reopen. ... ok
+test_t08_t09_t10_upload_download_checksum (test_file_operations.TestFileOperations.test_t08_t09_t10_upload_download_checksum)
+T08, T09, T10: Chunked upload, chunked download, and SHA-256 verification. ... ok
+test_t11_t12_duplicate_and_cross_folder_filenames (test_file_operations.TestFileOperations.test_t11_t12_duplicate_and_cross_folder_filenames)
+T11 & T12: Reject duplicate names in same folder, allow identical names in different folders. ... ok
+test_t14_t15_t16_t17_t18_search_filters (test_file_operations.TestFileOperations.test_t14_t15_t16_t17_t18_search_filters)
+T14-T18: Search by filename, file type, uploader, size range, and creation date range. ... ok
+test_t19_t20_t21_t22_t23_folders_files_and_deletion (test_file_operations.TestFileOperations.test_t19_t20_t21_t22_t23_folders_files_and_deletion)
+T19-T23: Folder creation, recursive folder creation, file creation, file & recursive deletion. ... ok
+test_t45_empty_file_transfer (test_file_operations.TestFileOperations.test_t45_empty_file_transfer)
+T45: Upload and download a 0-byte empty file cleanly with valid SHA-256. ... ok
+test_t01_t02_t05_t06_startup_connection_and_auth (test_integration.TestIntegration.test_t01_t02_t05_t06_startup_connection_and_auth)
+T01, T02, T05, T06: Server startup, TLS connection, valid login, and invalid login rejection. ... ok
+test_t30_t31_realtime_notifications (test_integration.TestIntegration.test_t30_t31_realtime_notifications)
+T30 & T31: Real-time push notifications for file addition and deletion across clients. ... ok
+test_t32_t33_progress_reporting (test_integration.TestIntegration.test_t32_t33_progress_reporting)
+T32 & T33: Upload and download report progressive byte counts and COMPLETED status. ... ok
+test_t35_t36_interrupted_upload_and_download_cleanup (test_integration.TestIntegration.test_t35_t36_interrupted_upload_and_download_cleanup)
+T35 & T36: Interrupted upload and cancelled download leave no corrupt files or DB records. ... ok
+test_t38_end_to_end_server_restart_persistence (test_integration.TestIntegration.test_t38_end_to_end_server_restart_persistence)
+T38: Uploaded files, folders, and user accounts survive full server restart. ... ok
+test_t40_graceful_server_shutdown (test_integration.TestIntegration.test_t40_graceful_server_shutdown)
+T40: Graceful server shutdown disconnects active clients and closes cleanly. ... ok
+test_control_and_binary_roundtrip (test_protocol.TestProtocol.test_control_and_binary_roundtrip) ... ok
+test_t37_invalid_protocol_messages (test_protocol.TestProtocol.test_t37_invalid_protocol_messages)
+T37: Reject bad magic, malformed JSON, wrong version, and oversized frames. ... ok
+test_t43_partial_socket_message_handling (test_protocol.TestProtocol.test_t43_partial_socket_message_handling)
+T43: Reassemble fragmented frames delivered 2 bytes per recv() call. ... ok
+test_t24_t25_t26_file_password_protection (test_security.TestSecurity.test_t24_t25_t26_file_password_protection)
+T24, T25, T26: Protected file creation, correct password access, and wrong password rejection. ... ok
+test_t27_t28_t44_folder_protection_inheritance_and_metadata_hiding (test_security.TestSecurity.test_t27_t28_t44_folder_protection_inheritance_and_metadata_hiding)
+T27, T28, T44: Protected folder blocks direct paths, descendants, search, and metadata disclosure. ... ok
+test_t29_unauthorised_deletion_prevention (test_security.TestSecurity.test_t29_unauthorised_deletion_prevention)
+T29: Non-owner cannot delete files or folders owned by another user. ... ok
+test_t34_path_traversal_rejection (test_security.TestSecurity.test_t34_path_traversal_rejection)
+T34: Server and utilities reject path traversal attempts and forbidden paths. ... ok
+test_t41_tls_certificate_verification (test_security.TestSecurity.test_t41_tls_certificate_verification)
+T41: Trusted certificate succeeds; untrusted certificate is rejected by TLS verification. ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 5.928s
+
+OK
